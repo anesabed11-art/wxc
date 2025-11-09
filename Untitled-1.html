@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In / Sign Up</title>
+  <style>
+    * { box-sizing: border-box; transition: background 0.4s, color 0.4s, box-shadow 0.4s; }
+
+    body {
+      background-color: #f8f9fd;
+      color: #111;
+      font-family: "Poppins", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .top-bar {
+      position: absolute;
+      top: 15px;
+      width: 90%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+/* Dark mode button short & animated */
+.switch {
+  font-size: 30px;
+  display: inline-block;
+  width: 60px;   /* أصغر من السابق */
+  height: 30px;
+  position: relative;
+}
+.switch input { opacity: 0; width: 0; height: 0; }
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: #28096b;
+  transition: 0.5s;
+  border-radius: 30px;
+}
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 25px;    /* أصغر */
+  width: 25px;     /* أصغر */
+  border-radius: 50%;
+  left: 2px;
+  bottom: 2px;
+  box-shadow: inset 8px -4px 0px 0px #f7f7f7;
+  background: #28096b;
+  transition: 0.5s;
+}
+
+input:checked + .slider {
+  background-color: #522ba7;
+}
+input:checked + .slider:before {
+  transform: translateX(30px);  /* يحافظ على الحركة المتناسبة مع الحجم */
+  box-shadow: inset 20px -4px 0px 20px #fff000;
+}
+
+    /* Language dropdown */
+    select {
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      background: #1089d3;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 350px;
+      background: linear-gradient(0deg, #fff 0%, #f4f7fb 100%);
+      border-radius: 40px;
+      padding: 25px 35px;
+      border: 5px solid #fff;
+      box-shadow: rgba(133, 189, 215, 0.88) 0px 30px 30px -20px;
+      position: relative;
+    }
+
+    body.dark-mode { background-color: #121212; color: #f5f5f5; }
+    body.dark-mode .container {
+      background: linear-gradient(0deg, #1f1f1f 0%, #2b2b2b 100%);
+      border: 5px solid #2b2b2b;
+      box-shadow: rgba(0, 0, 0, 0.8) 0px 30px 30px -20px;
+    }
+    body.dark-mode .input { background: #222; color: #fff; }
+    body.dark-mode .heading { color: #4dabf7; }
+
+    .heading {
+      text-align: center;
+      font-weight: 900;
+      font-size: 30px;
+      color: rgb(16, 137, 211);
+      margin-bottom: 10px;
+    }
+
+    .form { margin-top: 10px; display: flex; flex-direction: column; align-items: center; }
+
+    .input {
+      width: 100%;
+      background: white;
+      border: none;
+      padding: 15px 20px;
+      border-radius: 20px;
+      margin-top: 15px;
+      box-shadow: #cff0ff 0px 10px 10px -5px;
+    }
+
+    .form-buttons {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      margin-top: 20px;
+    }
+
+    .btn {
+      flex: 1;
+      background: linear-gradient(45deg, rgb(16, 137, 211) 0%, rgb(18, 177, 209) 100%);
+      color: #fff;
+      border: none;
+      border-radius: 20px;
+      padding: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: transform 0.2s;
+    }
+
+    .btn:hover { transform: scale(1.03); }
+
+    #signup-form { display: none; }
+
+    #message { margin-top: 10px; text-align: center; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <!-- Left: Dark Mode -->
+    <label class="switch">
+      <input type="checkbox" id="theme-toggle">
+      <span class="slider"></span>
+    </label>
+
+    <!-- Right: Language -->
+    <select id="lang-select">
+      <option value="en">English</option>
+      <option value="ar">العربية</option>
+      <option value="fr">Français</option>
+      <option value="es">Español</option>
+    </select>
+  </div>
+
+  <div class="container" id="auth-container">
+    <div class="heading" id="form-title">Sign In</div>
+
+    <!-- Sign In -->
+    <form id="signin-form" class="form">
+      <input required class="input" type="email" id="signin-email" placeholder="E-mail" />
+      <input required class="input" type="password" id="signin-password" placeholder="Password" />
+      <div class="form-buttons">
+        <button class="btn" type="submit" id="signin-btn">Sign In</button>
+        <button class="btn" type="button" id="show-signup">Sign Up</button>
+      </div>
+    </form>
+
+    <!-- Sign Up -->
+    <form id="signup-form" class="form">
+      <input required class="input" type="text" id="signup-name" placeholder="Full Name" />
+      <input required class="input" type="email" id="signup-email" placeholder="E-mail" />
+      <input required class="input" type="password" id="signup-password" placeholder="Password" />
+      <div class="form-buttons">
+        <button class="btn" type="button" id="back-signin">Back</button>
+        <button class="btn" type="submit" id="create-btn">Create Account</button>
+      </div>
+    </form>
+
+    <p id="message"></p>
+  </div>
+
+  <script>
+    const toggle = document.getElementById('theme-toggle');
+    const body = document.body;
+    const signinForm = document.getElementById('signin-form');
+    const signupForm = document.getElementById('signup-form');
+    const formTitle = document.getElementById('form-title');
+    const showSignupBtn = document.getElementById('show-signup');
+    const backSigninBtn = document.getElementById('back-signin');
+    const message = document.getElementById('message');
+    const langSelect = document.getElementById('lang-select');
+
+    // Theme
+    if (localStorage.getItem('theme') === 'dark') {
+      body.classList.add('dark-mode');
+      toggle.checked = true;
+    }
+    toggle.addEventListener('change', () => {
+      body.classList.toggle('dark-mode', toggle.checked);
+      localStorage.setItem('theme', toggle.checked ? 'dark' : 'light');
+    });
+
+    // Translations
+    const texts = {
+      en: {
+        formSignIn: "Sign In", formSignUp: "Sign Up",
+        email: "E-mail", password: "Password", name: "Full Name",
+        signInBtn: "Sign In", showSignUpBtn: "Sign Up",
+        backBtn: "Back", createBtn: "Create Account",
+        invalid: "❌ Invalid email or password!",
+        exists: "⚠️ This email is already registered.",
+        success: "✅ Login successful!",
+        created: "✅ Account created successfully! Please sign in."
+      },
+      ar: {
+        formSignIn: "تسجيل الدخول", formSignUp: "إنشاء حساب",
+        email: "البريد الإلكتروني", password: "كلمة المرور", name: "الاسم الكامل",
+        signInBtn: "دخول", showSignUpBtn: "إنشاء حساب",
+        backBtn: "رجوع", createBtn: "إنشاء الحساب",
+        invalid: "❌ البريد الإلكتروني أو كلمة المرور غير صحيحة!",
+        exists: "⚠️ هذا البريد مسجل مسبقًا.",
+        success: "✅ تم تسجيل الدخول بنجاح!",
+        created: "✅ تم إنشاء الحساب بنجاح! الرجاء تسجيل الدخول."
+      },
+      fr: {
+        formSignIn: "Connexion", formSignUp: "Créer un compte",
+        email: "E-mail", password: "Mot de passe", name: "Nom complet",
+        signInBtn: "Connexion", showSignUpBtn: "S’inscrire",
+        backBtn: "Retour", createBtn: "Créer un compte",
+        invalid: "❌ Email ou mot de passe invalide!",
+        exists: "⚠️ Cet e-mail est déjà enregistré.",
+        success: "✅ Connexion réussie!",
+        created: "✅ Compte créé avec succès! Veuillez vous connecter."
+      },
+      es: {
+        formSignIn: "Iniciar sesión", formSignUp: "Registrarse",
+        email: "Correo electrónico", password: "Contraseña", name: "Nombre completo",
+        signInBtn: "Entrar", showSignUpBtn: "Registrarse",
+        backBtn: "Atrás", createBtn: "Crear cuenta",
+        invalid: "❌ ¡Correo o contraseña incorrectos!",
+        exists: "⚠️ Este correo ya está registrado.",
+        success: "✅ ¡Inicio de sesión exitoso!",
+        created: "✅ ¡Cuenta creada con éxito! Por favor, inicia sesión."
+      }
+    };
+
+    // Update language
+    function updateLanguage(lang) {
+      const t = texts[lang];
+      formTitle.textContent = signinForm.style.display === 'none' ? t.formSignUp : t.formSignIn;
+      document.getElementById('signin-email').placeholder = t.email;
+      document.getElementById('signin-password').placeholder = t.password;
+      document.getElementById('signin-btn').textContent = t.signInBtn;
+      showSignupBtn.textContent = t.showSignUpBtn;
+      document.getElementById('signup-name').placeholder = t.name;
+      document.getElementById('signup-email').placeholder = t.email;
+      document.getElementById('signup-password').placeholder = t.password;
+      document.getElementById('back-signin').textContent = t.backBtn;
+      document.getElementById('create-btn').textContent = t.createBtn;
+      document.body.style.direction = (lang === 'ar') ? 'rtl' : 'ltr';
+    }
+
+    langSelect.addEventListener('change', () => {
+      const lang = langSelect.value;
+      localStorage.setItem('lang', lang);
+      updateLanguage(lang);
+    });
+
+    // Load saved language
+    const savedLang = localStorage.getItem('lang') || 'en';
+    langSelect.value = savedLang;
+    updateLanguage(savedLang);
+
+    // Form switching
+    showSignupBtn.addEventListener('click', () => {
+      signinForm.style.display = 'none';
+      signupForm.style.display = 'flex';
+      formTitle.textContent = texts[langSelect.value].formSignUp;
+      message.textContent = '';
+    });
+
+    backSigninBtn.addEventListener('click', () => {
+      signupForm.style.display = 'none';
+      signinForm.style.display = 'flex';
+      formTitle.textContent = texts[langSelect.value].formSignIn;
+      message.textContent = '';
+    });
+
+    // Auth
+    signupForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const lang = langSelect.value;
+      const users = JSON.parse(localStorage.getItem('users')) || {};
+      const email = document.getElementById('signup-email').value.trim();
+      const name = document.getElementById('signup-name').value.trim();
+      const password = document.getElementById('signup-password').value.trim();
+      if (users[email]) return showMessage(texts[lang].exists, false);
+      users[email] = { name, password };
+      localStorage.setItem('users', JSON.stringify(users));
+      showMessage(texts[lang].created, true);
+      signupForm.style.display = 'none';
+      signinForm.style.display = 'flex';
+      formTitle.textContent = texts[lang].formSignIn;
+    });
+
+    signinForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const lang = langSelect.value;
+      const email = document.getElementById('signin-email').value.trim();
+      const password = document.getElementById('signin-password').value.trim();
+      const users = JSON.parse(localStorage.getItem('users')) || {};
+      if (users[email] && users[email].password === password) {
+        showMessage(texts[lang].success, true);
+        setTimeout(() => {
+          document.body.innerHTML = `<div style='height:100vh;display:flex;justify-content:center;align-items:center;font-size:24px;'>Welcome, ${users[email].name} 👋</div>`;
+        }, 1000);
+      } else showMessage(texts[lang].invalid, false);
+    });
+
+    function showMessage(msg, success) {
+      message.textContent = msg;
+      message.style.color = success ? "green" : "red";
+    }
+  </script>
+</body>
+</html>                 
